@@ -378,6 +378,29 @@ function writeCache(place, data) {
 /* ---------- نمایش ---------- */
 
 /**
+ * یک span با جهت چپ‌به‌راست می‌سازد تا عدد و یکای لاتین (مثل «۱۱٫۲ km/h»
+ * یا «۰°C») داخل متن فارسی وارونه نشوند.
+ */
+function ltrSpan(text, extraClass = "") {
+  const span = document.createElement("span");
+  span.className = `ltr-value${extraClass ? " " + extraClass : ""}`;
+  span.setAttribute("dir", "ltr");
+  span.textContent = text;
+  return span;
+}
+
+/**
+ * محتوای یک عنصر را با چند تکه جایگزین می‌کند: رشته‌های معمولی متن
+ * می‌شوند و هر span دست‌نخورده اضافه می‌شود.
+ */
+function setParts(element, parts) {
+  element.innerHTML = "";
+  parts.forEach((part) => {
+    element.append(typeof part === "string" ? document.createTextNode(part) : part);
+  });
+}
+
+/**
  * کارت هوای فعلی را پر می‌کند و کلاس روز/شب را بر اساس is_day
  * می‌گذارد (رنگ‌ها فقط در CSS تعریف شده‌اند).
  */
@@ -390,18 +413,20 @@ function renderCurrent(place, data) {
   el.currentCountry.textContent = [place.admin1, place.country].filter(Boolean).join("، ");
   el.currentIcon.innerHTML = weatherIcon(current.weather_code);
   el.currentTemp.textContent = formatTemp(current.temperature_2m);
-  el.currentFeels.textContent = `احساس ${formatTemp(current.apparent_temperature)}`;
+  /* «احساس» فارسی است و عدد با یکا باید جدا و چپ‌به‌راست بماند */
+  setParts(el.currentFeels, ["احساس ", ltrSpan(formatTemp(current.apparent_temperature))]);
   el.currentDesc.textContent = description.label;
 
   const humidityUnit = (data.current_units && data.current_units.relative_humidity_2m) || "%";
   el.currentHumidity.textContent = `${faNum(current.relative_humidity_2m)}${humidityUnit}`;
 
   const windUnit = (data.current_units && data.current_units.wind_speed_10m) || "km/h";
-  el.currentWind.textContent = `${faNum(current.wind_speed_10m, 1)} ${windUnit}`;
+  setParts(el.currentWind, [ltrSpan(`${faNum(current.wind_speed_10m, 1)} ${windUnit}`)]);
 
   const max = daily.temperature_2m_max ? daily.temperature_2m_max[0] : NaN;
   const min = daily.temperature_2m_min ? daily.temperature_2m_min[0] : NaN;
-  el.currentRange.textContent = `${formatTemp(max)} / ${formatTemp(min)}`;
+  /* بیشینه اول می‌آید تا در چیدمان راست‌به‌چپ سمت راست بنشیند */
+  setParts(el.currentRange, [ltrSpan(formatTemp(max)), " / ", ltrSpan(formatTemp(min))]);
 
   el.currentCard.classList.toggle("is-day", Number(current.is_day) === 1);
   el.currentCard.classList.toggle("is-night", Number(current.is_day) === 0);
@@ -437,12 +462,8 @@ function renderForecast(daily) {
     const temps = document.createElement("p");
     temps.className = "forecast-temps";
     temps.setAttribute("aria-label", `بیشینه ${formatTemp(daily.temperature_2m_max[index])} و کمینه ${formatTemp(daily.temperature_2m_min[index])}`);
-    const max = document.createElement("span");
-    max.className = "max";
-    max.textContent = `↑ ${formatTemp(daily.temperature_2m_max[index])}`;
-    const min = document.createElement("span");
-    min.className = "min";
-    min.textContent = `↓ ${formatTemp(daily.temperature_2m_min[index])}`;
+    const max = ltrSpan(`↑ ${formatTemp(daily.temperature_2m_max[index])}`, "max");
+    const min = ltrSpan(`↓ ${formatTemp(daily.temperature_2m_min[index])}`, "min");
     temps.append(max, min);
 
     const rainLine = document.createElement("p");

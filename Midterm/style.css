@@ -72,6 +72,14 @@ body {
   white-space: nowrap;
 }
 
+/* عدد + یکای لاتین (مثل «۱۱٫۲ km/h») باید جدا از متن فارسی و
+   چپ‌به‌راست رندر شود، وگرنه یکا سمت چپ عدد می‌پرد. */
+.ltr-value {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
 /* سربرگ: عنوان بزرگ و زیرعنوان خاکستری */
 .app-header {
   text-align: center;
