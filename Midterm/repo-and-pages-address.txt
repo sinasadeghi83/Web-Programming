@@ -1,11 +1,14 @@
 درس: برنامه‌سازی وب (مهندسی اینترنت) — گروه ۰۱ — استاد الوانی
 پروژهٔ میان‌ترم: هوای شهر من (پروژهٔ فرانت‌اند)
+نام و نام خانوادگی: سینا صادقی — شمارهٔ دانشجویی: ۴۰۱۳۱۰۶۴
 
 آدرس مخزن گیت‌هاب:
-https://github.com/USERNAME/REPO
+https://github.com/sinasadeghi83/Web-Programming
 
 آدرس وبگاه منتشرشده (GitHub Pages):
-https://USERNAME.github.io/REPO/
+https://sinasadeghi83.github.io/Web-Programming/Midterm/
+
+مسیر پروژه در مخزن: پوشهٔ Midterm در شاخهٔ main
 
 فایل‌های پروژه:
 - index.html: ساختار صفحه
