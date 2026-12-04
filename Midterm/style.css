@@ -239,6 +239,14 @@ body {
   border: 1px solid #c6f0d8;
 }
 
+/* پیام هشدار: خطای سرویس که با دادهٔ قدیمی جبران شده است */
+.message.is-warning {
+  background: #fff6e5;
+  color: #7a4a00;
+  border: 1px solid #f2d7a3;
+  font-weight: 600;
+}
+
 /* نتایج جستجو: کارت سفید با فهرست دکمه‌ای شهرها */
 .results {
   padding: 18px;
@@ -412,6 +420,13 @@ body {
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.18);
   font-size: 0.82rem;
+}
+
+/* برچسب «دادهٔ قدیمی»: روی کارت آبی باید واضح‌تر از برچسب کش دیده شود */
+.cache-note.is-stale {
+  background: #fff4d6;
+  color: #6b3f00;
+  font-weight: 700;
 }
 
 /* بخش پیش‌بینی: عنوان و شبکهٔ کارت‌ها */

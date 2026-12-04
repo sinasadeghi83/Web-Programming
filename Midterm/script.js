@@ -257,11 +257,13 @@ function dayLabel(isoDate, index) {
 
 /**
  * پیام را داخل صفحه نشان می‌دهد؛ هیچ‌جا از alert استفاده نمی‌شود.
- * type یا error است یا info.
+ * type یکی از error، info یا warning است.
  */
 function showMessage(text, type = "error") {
+  const allowed = ["error", "info", "warning"];
+  const kind = allowed.includes(type) ? type : "error";
   el.message.textContent = text;
-  el.message.className = `message ${type === "info" ? "is-info" : "is-error"}`;
+  el.message.className = `message is-${kind}`;
   el.message.hidden = false;
 }
 
@@ -463,9 +465,11 @@ function renderForecast(daily) {
 function renderCacheNote() {
   if (state.stale) {
     el.cacheNote.textContent = `دادهٔ قدیمی — گرفته‌شده ${timeAgo(state.cachedAt)} (سرویس در دسترس نبود)`;
+    el.cacheNote.classList.add("is-stale");
     el.cacheNote.hidden = false;
     return;
   }
+  el.cacheNote.classList.remove("is-stale");
   if (state.fromCache) {
     el.cacheNote.textContent = `از حافظهٔ موقت — ${timeAgo(state.cachedAt)} گرفته شده`;
     el.cacheNote.hidden = false;
@@ -638,7 +642,7 @@ async function loadWeather(place, { remember = true } = {}) {
       state.stale = true;
       state.cachedAt = cached.savedAt;
       renderAll();
-      showMessage("ارتباط با سرویس هواشناسی برقرار نشد؛ دادهٔ قدیمی این شهر نمایش داده شد.", "info");
+      showMessage("ارتباط با سرویس هواشناسی برقرار نشد؛ دادهٔ قدیمی این شهر نمایش داده شد.", "warning");
     } else {
       showMessage("ارتباط با سرویس هواشناسی برقرار نشد. اتصال اینترنت را بررسی کن و دوباره تلاش کن.");
     }
