@@ -1,0 +1,546 @@
+/* ============================================================
+   هوای شهر من — استایل‌ها
+   ساختار فایل: متغیرها، بازنشانی، چیدمان کلی، فرم جستجو،
+   پیام‌ها، نتایج جستجو، کارت هوای فعلی، کارت‌های پیش‌بینی،
+   حالت موبایل.
+   ============================================================ */
+
+/* متغیرهای رنگ و اندازه: همهٔ رنگ‌های صفحه از اینجا می‌آیند تا
+   تغییر حال‌وهوا (روز/شب) فقط با عوض کردن کلاس ممکن باشد. */
+:root {
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --surface-soft: #f5f8fc;
+  --text: #16233a;
+  --text-muted: #5b6b85;
+  --border: #dbe3ee;
+  --accent: #2563eb;
+  --accent-dark: #1d4ed8;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --info: #0f5132;
+  --info-bg: #ecfdf3;
+  --radius: 18px;
+  --shadow: 0 10px 30px rgba(22, 35, 58, 0.08);
+}
+
+/* بازنشانی ساده: حذف حاشیه‌های پیش‌فرض و یکسان‌سازی جعبهٔ مدل */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* عنصرهای hidden باید پنهان بمانند، حتی اگر display آن‌ها flex باشد */
+[hidden] {
+  display: none !important;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+/* بدنهٔ صفحه: پس‌زمینهٔ روشن، قلم فارسی و چیدمان راست‌به‌چپ */
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 15% 0%, #dfe9fb 0%, var(--bg) 45%);
+  color: var(--text);
+  font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* چیدمان کلی: ستون میانی با پهنای محدود و فاصلهٔ عمودی یکسان */
+.app {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 20px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* کلاس کمکی برای متنی که فقط برای صفحه‌خوان‌ها لازم است */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* سربرگ: عنوان بزرگ و زیرعنوان خاکستری */
+.app-header {
+  text-align: center;
+}
+
+.app-title {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+
+.app-subtitle {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 0.98rem;
+}
+
+/* فرم جستجو: کادر متن و دکمه در یک ردیف، در موبایل زیر هم */
+.search-form {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+/* حالت تمرکز کادر: حاشیهٔ آبی برای دسترس‌پذیری با کیبورد */
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #fff;
+}
+
+.search-button {
+  padding: 12px 26px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.1s ease;
+}
+
+.search-button:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+.search-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* دکمهٔ غیرفعال: هنگام انتظار برای پاسخ سرویس، ظاهر کم‌رنگ می‌شود
+   تا کاربر بفهمد نمی‌تواند تقاضای دوباره بفرستد. */
+.search-button:disabled,
+.unit-toggle:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* نوار ابزار: تغییر یکا در سمت راست و شهرهای اخیر کنارش */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.unit-toggle {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.unit-toggle:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* حالت فعال دکمهٔ یکا: وقتی فارنهایت انتخاب شده، کمی برجسته می‌شود */
+.unit-toggle[aria-pressed="true"] {
+  background: #eef4ff;
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+/* شهرهای اخیر: برچسب کوچک کنار دکمه‌های گرد که با flexbox می‌شکنند */
+.recent-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.recent-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.recent-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recent-chip {
+  padding: 6px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: #46536b;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.recent-chip:hover {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* پیام‌ها: خطا با پس‌زمینهٔ قرمز روشن، اطلاع با پس‌زمینهٔ سبز روشن */
+.message {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+}
+
+.message.is-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #fbd5d1;
+}
+
+.message.is-info {
+  background: var(--info-bg);
+  color: var(--info);
+  border: 1px solid #c6f0d8;
+}
+
+/* نتایج جستجو: کارت سفید با فهرست دکمه‌ای شهرها */
+.results {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.results-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.results-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* هر نتیجه یک دکمهٔ تمام‌عرض است تا با موس و کیبورد یکسان کار کند */
+.result-button {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  text-align: right;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.result-button:hover,
+.result-button:focus-visible {
+  border-color: var(--accent);
+  background: #fff;
+}
+
+.result-city {
+  font-weight: 700;
+}
+
+.result-region {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* کارت هوای فعلی: کارت بزرگ با پس‌زمینهٔ گرادیانی */
+.current-card {
+  position: relative;
+  overflow: hidden;
+  padding: 26px;
+  border-radius: calc(var(--radius) + 6px);
+  color: #fff;
+  box-shadow: 0 18px 40px rgba(20, 40, 80, 0.22);
+  transition: background 0.3s ease;
+}
+
+/* حالت روز: آسمان آبی-فیروزه‌ای */
+.current-card.is-day {
+  background: linear-gradient(135deg, #2f7fe0 0%, #53b6e8 55%, #8fd3f4 100%);
+}
+
+/* حالت شب: آسمان سرمه‌ای؛ تنها تفاوت با حالت روز همین کلاس است */
+.current-card.is-night {
+  background: linear-gradient(135deg, #0f1b3d 0%, #1e2b5c 55%, #33406f 100%);
+}
+
+/* هالهٔ نور تزئینی گوشهٔ کارت */
+.current-card::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -60px;
+  top: -80px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.current-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.current-city {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.current-country {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.current-icon {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  filter: drop-shadow(0 6px 14px rgba(10, 25, 60, 0.28));
+}
+
+.current-icon svg,
+.forecast-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.current-body {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.current-temp {
+  font-size: clamp(3rem, 9vw, 4.4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -2px;
+}
+
+.current-feels {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.current-desc {
+  margin-top: 4px;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+/* ردیف ویژگی‌ها: سه ستون با خط جداکنندهٔ نیمه‌شفاف */
+.current-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.fact dt {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.fact dd {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* برچسب حافظهٔ موقت: فقط وقتی داده از کش آمده نمایش داده می‌شود */
+.cache-note {
+  margin-top: 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.82rem;
+}
+
+/* بخش پیش‌بینی: عنوان و شبکهٔ کارت‌ها */
+.section-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* کارت هر روز: ستون کوچک با محتوای وسط‌چین */
+.forecast-card {
+  /* ابر روی زمینهٔ سفید باید تیره‌تر از کارت آبی باشد تا دیده شود */
+  --icon-cloud: #c6d6ea;
+  --icon-cloud-back: #a8bed9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(22, 35, 58, 0.06);
+  text-align: center;
+}
+
+.forecast-card.is-today {
+  border-color: var(--accent);
+  background: #f3f7ff;
+}
+
+.forecast-day {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.forecast-icon {
+  width: 52px;
+  height: 52px;
+  margin: 2px auto;
+}
+
+.forecast-temps {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.forecast-temps .max {
+  color: #b4341a;
+}
+
+.forecast-temps .min {
+  color: var(--text-muted);
+}
+
+.forecast-rain {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* پانویس */
+.app-footer {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.app-footer-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.app-footer-link:hover {
+  text-decoration: underline;
+}
+
+/* حالت موبایل: در پهنای کمتر از ۶۰۰ پیکسل، کارت‌های پیش‌بینی
+   زیر هم می‌آیند و فرم جستجو هم عمودی می‌شود تا اسکرول افقی نباشد. */
+@media (max-width: 600px) {
+  .app {
+    padding: 20px 14px 40px;
+    gap: 16px;
+  }
+
+  .search-form {
+    flex-direction: column;
+  }
+
+  .search-button {
+    width: 100%;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .unit-toggle {
+    width: 100%;
+  }
+
+  .forecast-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* در موبایل هر کارت افقی چیده می‌شود تا فهرست کوتاه‌تر شود */
+  .forecast-card {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: right;
+    padding: 12px 16px;
+  }
+
+  .current-facts {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .current-temp {
+    font-size: 3rem;
+  }
+}

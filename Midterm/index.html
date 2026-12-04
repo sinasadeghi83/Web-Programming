@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هوای شهر من</title>
+  <meta name="description" content="نمایش هوای فعلی و پیش‌بینی هفت روز آیندهٔ شهرها با داده‌های Open-Meteo" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <!-- سربرگ: عنوان وبگاه و توضیح کوتاه -->
+    <header class="app-header">
+      <h1 class="app-title">هوای شهر من</h1>
+      <p class="app-subtitle">نام شهر را بنویس تا هوای همین حالا و پیش‌بینی هفت روز آینده را ببینی.</p>
+    </header>
+
+    <!-- فرم جستجو: ارسال با دکمه یا کلید Enter و بدون بارگذاری دوبارهٔ صفحه -->
+    <form id="search-form" class="search-form" autocomplete="off">
+      <label class="visually-hidden" for="city-input">نام شهر</label>
+      <input
+        id="city-input"
+        class="search-input"
+        type="text"
+        name="city"
+        placeholder="مثلاً تبریز یا Tehran"
+        enterkeyhint="search"
+      />
+      <button id="search-button" class="search-button" type="submit">جستجو</button>
+    </form>
+
+    <!-- نوار ابزار: تغییر یکا و شهرهای اخیر -->
+    <div class="toolbar">
+      <button id="unit-toggle" class="unit-toggle" type="button" aria-pressed="false">
+        یکا: °C
+      </button>
+      <div class="recent-wrap">
+        <span class="recent-label">اخیر:</span>
+        <div id="recent-cities" class="recent-cities" aria-label="شهرهای اخیر"></div>
+      </div>
+    </div>
+
+    <!-- ناحیهٔ پیام‌ها: همهٔ خطاها و اطلاع‌رسانی‌ها اینجا نمایش داده می‌شوند، نه با alert -->
+    <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+
+    <!-- فهرست نتایج جستجو: وقتی چند شهر هم‌نام پیدا شود -->
+    <section id="results" class="results" aria-label="نتایج جستجو" hidden>
+      <h2 class="results-title">کدام شهر را می‌خواهی؟</h2>
+      <ul id="results-list" class="results-list"></ul>
+    </section>
+
+    <!-- کارت هوای فعلی -->
+    <section id="current-card" class="current-card is-day" aria-label="هوای فعلی" hidden>
+      <div class="current-head">
+        <div class="current-place">
+          <h2 id="current-city" class="current-city"></h2>
+          <p id="current-country" class="current-country"></p>
+        </div>
+        <div id="current-icon" class="current-icon" aria-hidden="true"></div>
+      </div>
+
+      <div class="current-body">
+        <p id="current-temp" class="current-temp"></p>
+        <p id="current-feels" class="current-feels"></p>
+      </div>
+
+      <p id="current-desc" class="current-desc"></p>
+
+      <dl class="current-facts">
+        <div class="fact">
+          <dt>رطوبت</dt>
+          <dd id="current-humidity"></dd>
+        </div>
+        <div class="fact">
+          <dt>سرعت باد</dt>
+          <dd id="current-wind"></dd>
+        </div>
+        <div class="fact">
+          <dt>پیش‌بینی امروز</dt>
+          <dd id="current-range"></dd>
+        </div>
+      </dl>
+
+      <p id="cache-note" class="cache-note" hidden></p>
+    </section>
+
+    <!-- کارت‌های پیش‌بینی هفت روز -->
+    <section id="forecast" class="forecast" aria-label="پیش‌بینی هفت روز" hidden>
+      <h2 class="section-title">پیش‌بینی هفت روز آینده</h2>
+      <div id="forecast-grid" class="forecast-grid"></div>
+    </section>
+
+    <footer class="app-footer">
+      داده‌ها از سرویس آزاد
+      <a class="app-footer-link" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+      گرفته می‌شوند.
+    </footer>
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
