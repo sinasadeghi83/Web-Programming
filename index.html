@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>برنامه‌سازی وب — سینا صادقی</title>
+  <style>
+    :root { --bg: #f4f7fb; --surface: #fff; --text: #16233a; --muted: #5b6b85; --accent: #2563eb; --border: #dbe3ee; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 48px 20px 64px; background: var(--bg); color: var(--text);
+      font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif; line-height: 1.8;
+    }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 1.7rem; margin: 0 0 6px; }
+    p.lead { color: var(--muted); margin: 0 0 28px; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    a.card {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+      padding: 16px 20px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; color: var(--text); text-decoration: none;
+      box-shadow: 0 6px 18px rgba(22, 35, 58, 0.06);
+    }
+    a.card:hover { border-color: var(--accent); }
+    a.card span.tag { color: var(--muted); font-size: 0.85rem; }
+    footer { margin-top: 32px; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>برنامه‌سازی وب (مهندسی اینترنت)</h1>
+    <p class="lead">تمرین‌ها و پروژه‌های درس — سینا صادقی، دانشگاه صنعتی امیرکبیر — پاییز ۱۴۰۵</p>
+
+    <ul>
+      <li>
+        <a class="card" href="Midterm/">
+          <strong>میان‌ترم: هوای شهر من</strong>
+          <span class="tag">پروژهٔ فرانت‌اند — HTML/CSS/JS خالص</span>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="https://github.com/sinasadeghi83/Web-Programming/tree/main/HW2">
+          <strong>تمرین دوم — مفاهیم HTTP و بخش عملی</strong>
+          <span class="tag">README در مخزن</span>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="https://github.com/sinasadeghi83/Web-Programming/tree/main/HW1">
+          <strong>تمرین اول — آشنایی با Git</strong>
+          <span class="tag">README در مخزن</span>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="https://github.com/sinasadeghi83/Web-Programming">
+          <strong>مخزن درس</strong>
+          <span class="tag">github.com/sinasadeghi83/Web-Programming</span>
+        </a>
+      </li>
+    </ul>
+
+    <footer>استاد درس: پرهام الوانی</footer>
+  </main>
+</body>
+</html>
