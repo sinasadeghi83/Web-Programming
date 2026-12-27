@@ -1,0 +1,689 @@
+/* ============================================================
+   داشبورد پایش HTTP — استایل‌ها
+   ساختار فایل: متغیرها، بازنشانی، چیدمان کلی، پیام‌ها،
+   کارت‌ها و فرم‌ها، احراز هویت، فهرست آدرس‌ها، وضعیت‌ها،
+   آمار و نمودار میله‌ای، هشدارها، حالت موبایل.
+   ============================================================ */
+
+/* متغیرهای رنگ و اندازه: همهٔ رنگ‌های صفحه از اینجا می‌آیند */
+:root {
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --surface-soft: #f7f9fc;
+  --text: #16233a;
+  --text-muted: #5b6b85;
+  --border: #dbe3ee;
+  --accent: #2563eb;
+  --accent-dark: #1d4ed8;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --success: #166534;
+  --success-bg: #dcfce7;
+  --warning: #92400e;
+  --warning-bg: #fef3c7;
+  --info: #1e40af;
+  --info-bg: #dbeafe;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 10px 30px rgba(22, 35, 58, 0.08);
+}
+
+/* بازنشانی ساده: حذف حاشیه‌های پیش‌فرض و یکسان‌سازی جعبهٔ مدل */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* عنصرهای hidden باید پنهان بمانند، حتی اگر display آن‌ها flex باشد */
+[hidden] {
+  display: none !important;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+/* بدنهٔ صفحه: پس‌زمینهٔ روشن، قلم فارسی و چیدمان راست‌به‌چپ */
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 15% 0%, #dfe9fb 0%, var(--bg) 45%);
+  color: var(--text);
+  font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* دکمه‌ها و ورودی‌ها قلم صفحه را به ارث می‌برند */
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* چیدمان کلی: ستون میانی با پهنای محدود و فاصلهٔ عمودی یکسان */
+.app {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 20px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* سربرگ: عنوان درشت و توضیح کوتاه */
+.app-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* عنوان اصلی صفحه */
+.app-title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+/* توضیح زیر عنوان */
+.app-subtitle {
+  color: var(--text-muted);
+  font-size: 0.98rem;
+}
+
+/* کارت پایه: پس‌زمینهٔ سفید، گوشهٔ گرد و سایهٔ ملایم */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* عنوان هر بخش داخل کارت */
+.card-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* ردیف عنوان بخش و دکمهٔ کنار آن (مثلاً به‌روزرسانی فهرست) */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* عنوان کوچک‌تر فرم‌های داخلی */
+.form-subtitle {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+/* نوار پیام سراسری: رنگ متن و پس‌زمینه با توجه به نوع پیام عوض می‌شود */
+.message {
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 500;
+}
+
+/* پیام خطا: قرمز کم‌رنگ با متن تیره */
+.message.is-error {
+  background: var(--danger-bg);
+  border-color: #fecdca;
+  color: var(--danger);
+}
+
+/* پیام موفقیت: سبز کم‌رنگ */
+.message.is-success {
+  background: var(--success-bg);
+  border-color: #abefc6;
+  color: var(--success);
+}
+
+/* پیام اطلاع‌رسانی: آبی کم‌رنگ */
+.message.is-info {
+  background: var(--info-bg);
+  border-color: #bfdbfe;
+  color: var(--info);
+}
+
+/* برچسب فیلد و ورودی آن به صورت عمودی چیده می‌شوند */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* برچسب کنار ورودی */
+.field-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* ورودی‌ها: پهنای کامل، حاشیهٔ نازک و گوشهٔ گرد */
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* ورودی‌های لاتین (آدرس و نام کاربری) از چپ به راست نوشته می‌شوند */
+.field input[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+}
+
+/* placeholder فارسی ورودی گذرواژه راست‌چین دیده شود، هرچند خود مقدار لاتین است */
+.field input[type="password"]::placeholder {
+  direction: rtl;
+  text-align: right;
+}
+
+/* حالت فوکوس: حاشیهٔ آبی و هالهٔ کم‌رنگ برای دسترس‌پذیری */
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* متن راهنما و توضیحات کوچک */
+.hint,
+.muted {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+/* دکمهٔ پایه: پهنای متناسب با محتوا، گوشهٔ گرد و حالت غیرفعال */
+.button {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+/* دکمهٔ غیرفعال در حین ارسال: کم‌رنگ و غیرقابل کلیک */
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* دکمهٔ اصلی: آبی پررنگ با متن سفید */
+.button-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* روشن‌تر شدن دکمهٔ اصلی هنگام هاور */
+.button-primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+/* دکمهٔ دوم: آبی کم‌رنگ با متن پررنگ؛ برای ثبت‌نام و عملیات کم‌اهمیت‌تر */
+.button-secondary {
+  background: #e8f0fe;
+  border-color: #bfdbfe;
+  color: var(--accent-dark);
+}
+
+/* هاور دکمهٔ دوم: کمی تیره‌تر */
+.button-secondary:hover:not(:disabled) {
+  background: #dbe7fd;
+  border-color: var(--accent);
+}
+
+/* دکمه‌های شبح‌وار: بدون پس‌زمینهٔ رنگی برای به‌روزرسانی و انصراف */
+.button-ghost {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* هاور دکمه‌های غیراصلی: حاشیهٔ آبی */
+.button-secondary:hover:not(:disabled),
+.button-ghost:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+/* دسترس‌پذیری: نشانگر فوکوس واضح برای حرکت با کیبورد */
+.button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.4);
+  outline-offset: 2px;
+}
+
+/* شبکهٔ دو ستونی فرم‌های ورود و ثبت‌نام */
+.auth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* کارت احراز هویت: فاصلهٔ عمودی میان فیلدها */
+.auth-card {
+  gap: 12px;
+}
+
+/* داشبورد: ستون عمودی از کارت‌ها */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* نوار بالای داشبورد: نام کاربر سمت راست، دکمهٔ خروج سمت چپ */
+.dashboard-bar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* عنوان داشبورد */
+.dashboard-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+/* نام کاربر زیر عنوان */
+.dashboard-user {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* ردیف دو ورودی کنار هم در فرم افزودن آدرس */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* فرم افزودن آدرس: جدا شدن از فهرست با خط بالایی */
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px dashed var(--border);
+  padding-top: 16px;
+  margin-top: 4px;
+}
+
+/* فرم انتخاب آدرس و تاریخ در بخش پایش */
+.monitor-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: end;
+}
+
+/* دکمه‌های بخش پایش کنار هم می‌نشینند */
+.monitor-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* فهرست آدرس‌ها: کارت‌های عمودی با فاصله */
+.urls-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* کارت هر آدرس: حاشیهٔ نازک و پس‌زمینهٔ بسیار روشن */
+.url-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* سر کارت: برچسب وضعیت و آدرس */
+.url-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* خود آدرس: نوشتهٔ لاتین شکست‌پذیر تا از کارت بیرون نزند */
+.url-text {
+  direction: ltr;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* برچسب وضعیت پایه (pending / up / down) */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* وضعیت در انتظار بررسی: زرد */
+.status-pending {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+/* وضعیت سالم (up): سبز */
+.status-up {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+/* وضعیت قطع (down): قرمز */
+.status-down {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* نقطهٔ رنگی کوچک کنار متن وضعیت */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* جزئیات هر آدرس: شبکهٔ خودتنظیم دوردیفه */
+.url-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 16px;
+}
+
+/* هر قلم اطلاعاتی: عنوان کوچک بالا و مقدار پایین */
+.url-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* عنوان قلم اطلاعاتی */
+.url-meta dt {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* مقدار قلم اطلاعاتی */
+.url-meta dd {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+/* مقدارهای خالی/نامشخص: کم‌رنگ و مورب */
+.value-missing {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* ردیف دکمه‌های داخل کارت آدرس */
+.url-card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* فرم ویرایش داخل کارت آدرس: با خط‌چین از جزئیات جدا می‌شود */
+.url-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px dashed var(--border);
+  padding-top: 12px;
+}
+
+/* سطر دکمه‌های ذخیره و انصراف فرم ویرایش */
+.url-edit-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* حالت خالی فهرست‌ها (بدون آدرس، بدون هشدار و مانند آن) */
+.empty-state {
+  color: var(--text-muted);
+  background: var(--surface-soft);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 0.92rem;
+}
+
+/* پنل نتیجهٔ آمار و هشدارها */
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* عنوان داخل پنل */
+.panel-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* متن بارگذاری داخل پنل */
+.panel-loading {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* متن خطای داخل پنل */
+.panel-error {
+  color: var(--danger);
+  font-size: 0.92rem;
+}
+
+/* خلاصهٔ آمار: سه خانهٔ کنار هم برای کل، موفق و ناموفق */
+.stats-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* هر خانهٔ آمار */
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* عنوان خانهٔ آمار */
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* عدد بزرگ خانهٔ آمار */
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+/* نمودار میله‌ای ساده: هر ردیف شامل برچسب، میله و عدد */
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ردیف یک میله */
+.bar-row {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr) 3.5em;
+  align-items: center;
+  gap: 10px;
+}
+
+/* برچسب میله (موفق/ناموفق) */
+.bar-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* مسیر میله: پس‌زمینهٔ خاکستری با گوشهٔ گرد */
+.bar-track {
+  height: 14px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* بخش پرشدهٔ میله: عرض آن با جاوااسکریپت تعیین می‌شود */
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* میلهٔ بررسی‌های موفق: سبز */
+.bar-success {
+  background: #16a34a;
+}
+
+/* میلهٔ بررسی‌های ناموفق: قرمز */
+.bar-fail {
+  background: #dc2626;
+}
+
+/* عدد انتهای میله */
+.bar-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+  direction: ltr;
+}
+
+/* فهرست هشدارها: عمودی */
+.alerts-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* هر هشدار: خط عمودی قرمز و چیدمان افقی */
+.alert-item {
+  background: var(--surface);
+  border: 1px solid #fecdca;
+  border-right: 4px solid #dc2626;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.9rem;
+}
+
+/* عنوان کوچک هر مقدار در ردیف هشدار */
+.alert-item strong {
+  font-weight: 700;
+}
+
+/* کارت تنظیمات سرور: در پایین هر دو نما */
+.server-card {
+  gap: 10px;
+}
+
+/* فرم آدرس سرور: ورودی کشسان و دکمهٔ ذخیره کنار آن */
+.server-form {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ورودی آدرس سرور بیشترین پهنا را می‌گیرد */
+.server-form .field {
+  flex: 1 1 260px;
+}
+
+/* پانویس صفحه */
+.app-footer {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* ---------- حالت موبایل و صفحه‌های باریک ---------- */
+@media (max-width: 760px) {
+  /* فاصله‌های صفحه کمی جمع‌تر می‌شوند */
+  .app {
+    padding: 22px 14px 44px;
+  }
+
+  /* کارت‌ها پدینگ کمتر */
+  .card {
+    padding: 18px 16px;
+  }
+
+  /* فرم‌های ورود و ثبت‌نام زیر هم می‌آیند */
+  .auth-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* ردیف‌های دوستونی فرم‌ها تک‌ستونی می‌شوند */
+  .form-row,
+  .monitor-form {
+    grid-template-columns: 1fr;
+  }
+
+  /* خلاصهٔ آمار در صفحه‌های خیلی باریک زیر هم می‌نشیند */
+  .stats-summary {
+    grid-template-columns: 1fr;
+  }
+
+  /* عنوان صفحه روی موبایل کمی کوچک‌تر */
+  .app-title {
+    font-size: 1.45rem;
+  }
+}

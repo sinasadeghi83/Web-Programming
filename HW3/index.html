@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>داشبورد پایش HTTP</title>
+  <meta name="description" content="داشبورد پایش HTTP: ثبت آدرس، مدیریت بازهٔ پایش و آستانهٔ خطا، نمایش آمار روزانه و هشدارها" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <!-- سربرگ: عنوان و توضیح کوتاه -->
+    <header class="app-header">
+      <h1 class="app-title">داشبورد پایش HTTP</h1>
+      <p class="app-subtitle">آدرس‌هایت را ثبت کن، بازهٔ پایش و آستانهٔ خطا را تنظیم کن و وضعیت، آمار روزانه و هشدارها را ببین.</p>
+    </header>
+
+    <!-- ناحیهٔ پیام‌ها: همهٔ خطاها و اطلاع‌رسانی‌ها اینجا نمایش داده می‌شوند، نه با alert -->
+    <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+
+    <!-- نمای ورود و ثبت‌نام: تا وقتی توکن نداریم همین دو فرم دیده می‌شوند -->
+    <section id="auth-view" class="auth-view" aria-label="ورود و ثبت‌نام">
+      <div class="auth-grid">
+        <!-- فرم ورود: نام کاربری و گذرواژه را به POST /login می‌فرستد -->
+        <form id="login-form" class="card auth-card" novalidate>
+          <h2 class="card-title">ورود به حساب</h2>
+          <label class="field">
+            <span class="field-label">نام کاربری</span>
+            <input
+              id="login-username"
+              name="username"
+              type="text"
+              dir="ltr"
+              autocomplete="username"
+              minlength="3"
+              maxlength="32"
+              pattern="[A-Za-z0-9_]+"
+              placeholder="demo_user"
+              required
+            />
+          </label>
+          <label class="field">
+            <span class="field-label">گذرواژه</span>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              dir="ltr"
+              autocomplete="current-password"
+              minlength="8"
+              maxlength="64"
+              placeholder="حداقل ۸ نویسه"
+              required
+            />
+          </label>
+          <button id="login-button" class="button button-primary" type="submit">ورود</button>
+        </form>
+
+        <!-- فرم ثبت‌نام: نام کاربری و گذرواژه را به POST /users می‌فرستد -->
+        <form id="register-form" class="card auth-card" novalidate>
+          <h2 class="card-title">ثبت‌نام کاربر جدید</h2>
+          <label class="field">
+            <span class="field-label">نام کاربری</span>
+            <input
+              id="register-username"
+              name="username"
+              type="text"
+              dir="ltr"
+              autocomplete="username"
+              minlength="3"
+              maxlength="32"
+              pattern="[A-Za-z0-9_]+"
+              placeholder="demo_user"
+              required
+            />
+          </label>
+          <p class="hint">۳ تا ۳۲ نویسه؛ فقط حروف انگلیسی، عدد و زیرخط.</p>
+          <label class="field">
+            <span class="field-label">گذرواژه</span>
+            <input
+              id="register-password"
+              name="password"
+              type="password"
+              dir="ltr"
+              autocomplete="new-password"
+              minlength="8"
+              maxlength="64"
+              placeholder="حداقل ۸ نویسه"
+              required
+            />
+          </label>
+          <p class="hint">بین ۸ تا ۶۴ نویسه.</p>
+          <button id="register-button" class="button button-secondary" type="submit">ثبت‌نام</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- داشبورد: فقط بعد از ورود موفق نمایش داده می‌شود -->
+    <section id="dashboard-view" class="dashboard" aria-label="داشبورد" hidden>
+      <!-- نوار بالای داشبورد: نام کاربر و دکمهٔ خروج -->
+      <div class="dashboard-bar card">
+        <div>
+          <h2 class="dashboard-title">داشبورد پایش</h2>
+          <p class="dashboard-user">کاربر: <strong id="current-user"></strong></p>
+        </div>
+        <button id="logout-button" class="button button-ghost" type="button">خروج از حساب</button>
+      </div>
+
+      <!-- بخش آدرس‌ها: فهرست آدرس‌های ثبت‌شده و فرم افزودن -->
+      <section class="card" aria-labelledby="urls-title">
+        <div class="section-head">
+          <h3 id="urls-title" class="card-title">آدرس‌های ثبت‌شده</h3>
+          <button id="refresh-urls-button" class="button button-ghost" type="button">به‌روزرسانی فهرست</button>
+        </div>
+        <p id="urls-status" class="muted" role="status" aria-live="polite" hidden></p>
+        <div id="urls-list" class="urls-list"></div>
+
+        <!-- فرم افزودن آدرس جدید: POST /urls -->
+        <form id="url-form" class="add-form" novalidate>
+          <h4 class="form-subtitle">افزودن آدرس جدید</h4>
+          <label class="field">
+            <span class="field-label">آدرس اینترنتی</span>
+            <input
+              id="url-input"
+              name="url"
+              type="url"
+              dir="ltr"
+              inputmode="url"
+              placeholder="https://example.com"
+              maxlength="2048"
+              autocomplete="off"
+              required
+            />
+          </label>
+          <div class="form-row">
+            <label class="field">
+              <span class="field-label">بازهٔ پایش (ثانیه)</span>
+              <input
+                id="interval-input"
+                name="interval_seconds"
+                type="number"
+                min="30"
+                max="300"
+                step="1"
+                value="60"
+                inputmode="numeric"
+                required
+              />
+            </label>
+            <label class="field">
+              <span class="field-label">آستانهٔ خطا</span>
+              <input
+                id="threshold-input"
+                name="failure_threshold"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value="3"
+                inputmode="numeric"
+                required
+              />
+            </label>
+          </div>
+          <p class="hint">
+            آدرس باید با <span dir="ltr">http://</span> یا <span dir="ltr">https://</span> شروع شود؛
+            بازهٔ پایش عددی صحیح بین ۳۰ تا ۳۰۰ ثانیه و آستانهٔ خطا بین ۰ تا ۱۰۰ است.
+            هر کاربر حداکثر ۲۰ آدرس می‌تواند ثبت کند.
+          </p>
+          <button id="url-submit-button" class="button button-primary" type="submit">افزودن آدرس</button>
+        </form>
+      </section>
+
+      <!-- بخش پایش: انتخاب آدرس و تاریخ برای آمار روزانه و هشدارها -->
+      <section class="card" aria-labelledby="monitor-title">
+        <h3 id="monitor-title" class="card-title">آمار روزانه و هشدارها</h3>
+        <form id="monitor-form" class="monitor-form" novalidate>
+          <label class="field">
+            <span class="field-label">آدرس</span>
+            <select id="monitor-url" name="url_id" required></select>
+          </label>
+          <label class="field">
+            <span class="field-label">تاریخ (بر مبنای UTC)</span>
+            <input id="monitor-date" name="date" type="date" required />
+          </label>
+          <div class="monitor-actions">
+            <button id="stats-button" class="button button-primary" type="submit">نمایش آمار روز</button>
+            <button id="alerts-button" class="button button-ghost" type="button">نمایش هشدارها</button>
+          </div>
+        </form>
+        <p class="hint">آمار هر روز بر اساس روز UTC از سرور گرفته می‌شود؛ تاریخ انتخاب‌شده به شکل <span dir="ltr">YYYY-MM-DD</span> فرستاده می‌شود.</p>
+
+        <!-- نتیجهٔ آمار روزانه و فهرست هشدارها -->
+        <div id="stats-panel" class="panel" aria-live="polite" hidden></div>
+        <div id="alerts-panel" class="panel" aria-live="polite" hidden></div>
+      </section>
+    </section>
+
+    <!-- تنظیمات سرور: آدرس پایهٔ سرور در هر دو حالت ورود و داشبورد قابل تغییر است -->
+    <section class="card server-card" aria-labelledby="server-title">
+      <h2 id="server-title" class="card-title">آدرس سرور</h2>
+      <form id="server-form" class="server-form" novalidate>
+        <label class="field">
+          <span class="field-label">نشانی پایهٔ سرور</span>
+          <input
+            id="server-url"
+            name="server"
+            type="text"
+            dir="ltr"
+            placeholder="http://localhost:4010"
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </label>
+        <button id="server-save-button" class="button button-ghost" type="submit">ذخیرهٔ آدرس</button>
+      </form>
+      <p class="hint">
+        پیش‌فرض <span dir="ltr">http://localhost:4010</span> (سرور شبیه‌سازی‌شده با Prism) است.
+        برای استفاده از سرویس واقعی، نشانی آن را همین‌جا بگذارید.
+      </p>
+    </section>
+
+    <footer class="app-footer">تمرین سوم — برنامه‌سازی وب (مهندسی اینترنت) — سینا صادقی</footer>
+  </main>
+</body>
+</html>
